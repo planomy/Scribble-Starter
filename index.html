@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scribble Starter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827; /* Tailwind gray-900 */
+            color: #F9FAFB; /* Tailwind gray-50 */
+        }
+        .pitch-card {
+            background-color: #1F2937; /* Tailwind gray-800 */
+            border: 1px solid #374151; /* Tailwind gray-700 */
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .starter-box {
+            background-color: #1F2937; /* Tailwind gray-800 */
+            border: 1px solid #374151; /* Tailwind gray-700 */
+        }
+        /* Note: The original code had a .starter-word class, but it wasn't used on a separate element. 
+           The new content is entirely in the textarea. I'm keeping the original styles for compatibility. */
+        .starter-word { 
+            background-color: #374151; /* Tailwind gray-700 */
+            color: #E5E7EB; /* Tailwind gray-200 */
+        }
+        .starter-input {
+            background-color: #111827; /* Tailwind gray-900 */
+            color: #F9FAFB; /* Tailwind gray-50 */
+            border: 1px solid #4B5563; /* Tailwind gray-600 */
+            transition: border-color 0.2s;
+        }
+        .starter-input:focus {
+            outline: none;
+            border-color: #3B82F6; /* Tailwind blue-500 */
+            box-shadow: 0 0 0 2px #1e40af;
+        }
+        .word-counter {
+            color: #9CA3AF; /* Tailwind gray-400 */
+        }
+        .btn-primary {
+            background-color: #3B82F6; /* Tailwind blue-500 */
+            transition: background-color 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #2563EB; /* Tailwind blue-600 */
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- MODIFIED: Reverted max-w-3xl back to max-w-4xl, kept vertical condensation (py-4/6) -->
+    <div class="container mx-auto py-4 md:py-6 px-4 md:px-8 max-w-4xl"> 
+
+        <!-- Header - Decreased Font Sizes -->
+        <header class="text-center mb-6"> <!-- Reduced mb-8 to mb-6 -->
+            <h1 class="text-3xl md:text-4xl font-bold text-white tracking-tight">Scribble Starter</h1>
+            <p class="text-base text-gray-400 mt-2">Your one-minute story kickstart.</p>
+        </header>
+
+        <!-- Narrative Pitch Section - Decreased vertical height -->
+        <section id="pitch-section" class="mb-6"> <!-- Reduced mb-8 to mb-6 -->
+            <!-- MODIFIED: Reduced padding from p-6 to py-4 px-6 for shorter height -->
+            <div class="pitch-card rounded-lg py-4 px-6 text-center">
+                <h2 class="text-lg font-semibold text-blue-400 mb-3">Narrative Pitch</h2>
+                <!-- MODIFIED: Reduced height from h-24 to h-16 for condensation -->
+                <p id="pitch-text" class="text-sm md:text-base text-gray-200 h-16 flex items-center justify-center"></p> 
+                <button id="new-pitch-btn" class="btn-primary text-white font-bold py-2 px-4 rounded-lg mt-3"> <!-- Reduced mt-4 to mt-3 -->
+                    Get New Pitch
+                </button>
+            </div>
+        </section>
+
+        <!-- Sentence Starters Section - Changed to vertical stacking (flex-col) and reduced gap -->
+        <section id="starters-grid" class="flex flex-col gap-4"> <!-- Reduced gap-6 to gap-4 -->
+            <!-- Dynamically generated starter boxes will go here -->
+        </section>
+
+        <!-- Copy Button Section (NEW) -->
+        <section class="mt-6 mb-4"> <!-- Reduced mt-8 to mt-6 -->
+            <button id="copy-text-btn" class="btn-primary w-full text-white font-bold py-3 px-4 rounded-lg text-base">
+                Copy All Text
+            </button>
+            <div id="copy-feedback" class="text-center text-green-400 mt-2 text-sm opacity-0 transition-opacity duration-300"></div>
+        </section>
+
+    </div>
+
+    <script>
+        // --- DATA BANKS (Omitted for brevity) ---
+
+        const narrativePitches = [
+            "A young detective in their own neighbourhood has one afternoon to find a missing delivery package before their parents get home.",
+            "A nervous student at a new school has to give a presentation to a class that seems unfriendly.",
+            "The captain of a losing sports team must find a way to motivate their teammates before the final, most important game.",
+            "A kid working at their family's corner shop discovers someone has been swapping the labels on all the cans.",
+            "A shy artist in a busy city park has to draw a portrait of a stranger without them noticing.",
+            "A teenage coder in their bedroom thinks they've been hacked by a rival, but the truth is much stranger.",
+            "A student librarian in a quiet school library finds a mysterious, handwritten note tucked inside a very old book.",
+            "A young baker at a weekend market has sold out of their best-selling cake, and the most important customer of the day is on their way.",
+            "A camper on a family trip in the woods is woken by a strange noise and must investigate without waking anyone else.",
+            "A musician in a school band has to perform a solo with an instrument that has a sudden, mysterious fault.",
+            "An amateur archaeologist in their own backyard unearths an old box, but it's locked and the key is nowhere to be found.",
+            "A beekeeper in a community garden learns that a new pesticide is harming their bees and must convince the council to stop its use.",
+            "A tailor's apprentice in a small shop is asked to secretly fix a priceless wedding dress that has been torn just hours before the ceremony.",
+            "A deep-sea fishing enthusiast on a small boat hooks something far bigger and stronger than any fish they've ever caught.",
+            "A volunteer at an animal shelter is determined to find a home for the oldest, grumpiest cat in the shelter.",
+            "A locksmith's child who has learned to pick locks is dared to open the one door in their house they've been told never to open.",
+            "A meteorologist's intern at a local weather station notices the forecast for a huge storm is dangerously wrong.",
+            "A gardener in a city allotment must protect their prize-winning pumpkin from a mysterious vegetable thief.",
+            "A fire-watcher in a national park spots a group of careless hikers starting an illegal campfire during a fire ban.",
+            "A toy maker in their workshop has to finish a last-minute order for a child's birthday, but they've run out of a crucial part.",
+            "A history enthusiast visiting a museum gets accidentally locked in after closing time.",
+            "A language exchange student realizes their host family is hiding a secret from them.",
+            "A lucid dreamer who can control their dreams suddenly finds they are unable to wake up from a boring, ordinary dream.",
+            "A food critic for a school newspaper has to review the terrible new cafeteria food without getting in trouble with the principal.",
+            "A young detective is trying to solve the mystery of who is leaving anonymous, kind notes in people's lockers.",
+            "A bridge builder making a model for a school project has to connect two sides of a desk using only spaghetti and marshmallows.",
+            "A teenager trying to earn money by dog-walking loses the most energetic dog in the park.",
+            "A new employee at a fast-food restaurant has to figure out who keeps messing up the orders during the busiest time of the day.",
+            "A collector of old vinyl records on a market stall finds a rare album, but another collector is determined to get it first.",
+            "A fortune teller at a school fair gives a friend a surprisingly accurate and worrying prediction.",
+            "A lighthouse keeper's child finds a message in a bottle that seems to be a cry for help from a nearby island.",
+            "A park ranger at a popular camping site has to deal with a mysterious creature that is stealing food from the campers.",
+            "A student on a school trip to a foreign country gets on the wrong bus and is separated from their group.",
+            "A sandcastle builder on a busy beach has to protect their masterpiece from the incoming tide and careless toddlers.",
+            "A voice actor for a popular cartoon realizes their character is being written out of the show and has to convince the writers to change their minds.",
+            "A shadow puppeteer at a children's party has to improvise when their light source suddenly fails.",
+            "A professional hide-and-seek player in a local competition is hiding so well that they overhear a secret they weren't supposed to know.",
+            "A young genealogist discovers a family secret that their grandparents have been hiding for decades.",
+            "A student trying to solve a crossword puzzle finds that the answers are predicting the immediate future.",
+            "A sleep-walker keeps waking up with muddy shoes and has no idea where they've been going at night.",
+            "A rescue worker volunteer during a town flood finds a lost dog shivering on a rooftop.",
+            "A young farmer trying to grow a new type of crop is accused of ruining a neighbour's prize-winning garden.",
+            "A librarian has to find a way to contain a book that makes a loud, disruptive noise every time it's opened.",
+            "A stained-glass artist's apprentice breaks a priceless piece of glass and has to replace it before their master finds out.",
+            "An ice sculptor in a winter festival is competing against their biggest rival, who seems to be cheating.",
+            "An amateur cartographer trying to map their local woods finds a path that isn't on any official map.",
+            "A vintner's child on a grape farm in Australia has to protect the crop from a sudden flock of hungry birds before the harvest.",
+            "A student in a strict school with a rigid uniform policy decides to start a silent protest for more individuality.",
+            "A professional secret-keeper for their friendship group is told two secrets that contradict each other.",
+            "A demolition expert's child building a tower of blocks has to figure out how to remove one from the bottom without the tower collapsing.",
+            "A sound archivist trying to record the dawn chorus of birds finds their recording is being ruined by a mysterious humming sound.",
+            "A hovercraft pilot giving tourist rides in a swamp has a mechanical failure and gets stranded.",
+            "A tattoo artist's apprentice in a parlour is asked to design a temporary tattoo for a child who wants to look tough.",
+            "A student who repairs old electronics finds an old games console that seems to be sending them messages.",
+            "A storm chaser for a university project gets a little too close to a tornado.",
+            "An urban explorer in an abandoned shopping centre finds a working photo booth that prints pictures from the past.",
+            "A chef who has to cook for a fussy eater must disguise vegetables in the meal.",
+            "A dream therapist's child has to listen to their parent's boring work stories every night at dinner.",
+            "A language student studying a rare dialect discovers it contains a word that has no translation in any other language.",
+            "A navigator on a sailing boat has to find their way back to shore after all their electronic equipment fails.",
+            "A poet in a school competition has to write a poem about the most boring object in the room.",
+            "A firefighter has to rescue a cat from a very tall, very wobbly tree.",
+            "A professional gift-giver has to find the perfect thank-you gift for a teacher who is retiring.",
+            "A sculptor working with clay finds an old coin pressed into the middle of the block.",
+            "A ferryman on a river has to transport a very nervous passenger who is terrified of water.",
+            "A botanist on a bushwalk has to identify a plant that could be a rare new species.",
+            "A private investigator is hired by a child to find their missing favourite toy.",
+            "A game developer has to fix a bug in their new game that a million people are playing.",
+            "An archaeologist on a dig finds a Roman coin in a field in rural Australia.",
+            "A doctor in a small town has to solve a medical mystery where everyone has the same, strange symptom.",
+            "A professional duelist in a fencing competition faces an opponent who is using an illegal move.",
+            "A candlemaker accidentally creates a candle with a scent that makes people incredibly happy, but they can't remember the recipe.",
+            "A weather psychic who gets a headache when it's about to rain has the worst headache of their life.",
+            "A puzzle maker designs a maze in a cornfield that is so good, they get lost in it themselves.",
+            "An air traffic controller has to guide a pilot who has never landed a plane before.",
+            "A historian living in a very old house discovers a hidden diary behind a loose floorboard.",
+            "A jeweler is asked to repair a locket that won't open, but they can hear something rattling inside.",
+            "A submarine captain on a tourist submarine has a power cut while next to a beautiful coral reef.",
+            "A celestial cartographer at an observatory has to track a small asteroid that is heading closer to Earth than expected.",
+            "A baker whose bread is the town favourite wakes up to find they've run out of their secret ingredient.",
+            "A spy for a school newspaper has to go undercover to find out the theme for the school dance.",
+            "A museum curator finds that a statue in the museum seems to move slightly every night.",
+            "A calligrapher is asked to write wedding invitations, but they've just broken their dominant arm.",
+            "An insurance agent has to investigate a claim for a car that was supposedly damaged by a kangaroo.",
+            "A terraformer for a new community garden has to figure out why no plants will grow in one specific patch of soil.",
+            "A mime performing on a street corner gets an actual invisible box stuck on their head.",
+            "A professional taste-tester for an ice cream company has to eat 50 flavours of ice cream in one day.",
+            "An insomniac is the only person in their house awake to hear the strange footsteps coming from downstairs.",
+            "A software developer for a new app finds that a rival company has stolen their idea just before launch.",
+            "A mountain guide has to help a hiker who is terrified of heights get down from the mountain.",
+            "An antique restorer working on an old clock finds a secret compartment inside.",
+            "A dog trainer has to prepare a disobedient puppy for the biggest dog show of the year.",
+            "A nomad in the outback finds a hidden waterhole that isn't on any map.",
+            "A census taker visiting a remote house finds the family has a very strange secret.",
+            "A gondolier in Venice gives a tour to a tourist who drops their passport in the canal.",
+            "A storyteller has to entertain a group of restless children during a long power outage."
+        ];
+
+
+        const starters = {
+            WHERE: ['Above', 'Beyond', 'Below', 'Underneath', 'Next to', 'Outside', 'Inside', 'Within', 'Over', 'Under', 'Off', 'On', 'Beside', 'Downstairs', 'Upstairs', 'Across', 'Elsewhere', 'Through', 'Somewhere', 'Around', 'Near', 'Between', 'Amidst', 'Aboard'],
+            WHEN: ['After', 'Before', 'During', 'While', 'Earlier', 'Already', 'Still', 'Soon', 'Always', 'Usually', 'Today', 'Now', 'Sometimes', 'Occasionally', 'Previously', 'Eventually', 'Recently', 'Immediately', 'Last [season/day]', 'Later', 'Until', 'Meanwhile', 'Just as'],
+            WHY: ['Because', 'Since', 'In order to', 'To', 'As a result of', 'Due to'],
+            VERB: ['Accepting', 'Admitting', 'Agreeing', 'Arranging', 'Avoiding', 'Carrying', 'Catching', 'Causing', 'Changing', 'Checking', 'Choosing', 'Cleaning', 'Collecting', 'Completing', 'Continuing', 'Creating', 'Damaging', 'Delivering', 'Denying', 'Depending', 'Developing', 'Discovering', 'Dressing', 'Driving', 'Enjoying', 'Expecting', 'Experiencing', 'Expressing', 'Facing', 'Falling', 'Feeling', 'Finding', 'Finishing', 'Following', 'Forgetting', 'Giving', 'Hiding', 'Holding', 'Hoping', 'Identifying', 'Imagining', 'Improving', 'Increasing', 'Influencing', 'Joining', 'Keeping', 'Knowing', 'Learning', 'Leaving', 'Listening', 'Measuring', 'Meeting', 'Mentioning', 'Moving', 'Needing', 'Offering', 'Regarding', 'Releasing', 'Remembering', 'Removing', 'Repeating', 'Replacing', 'Reporting', 'Returning', 'Revealing', 'Rising', 'Saving', 'Sending', 'Setting', 'Sharing', 'Speaking', 'Studying', 'Suggesting', 'Supposing', 'Taking', 'Thinking', 'Treating', 'Understanding', 'Using', 'Visiting', 'Waiting', 'Watching', 'Wondering', 'Writing', 'Yawning'],
+            PREP: ['With', 'Without', 'Despite', 'Instead of', 'Except for', 'According to', 'As well as', 'Aside from', 'In spite of', 'Unlike', 'Like', 'Including', 'Because of']
+        };
+
+        // --- DOM ELEMENTS ---
+        const pitchTextElement = document.getElementById('pitch-text');
+        const newPitchBtn = document.getElementById('new-pitch-btn');
+        const startersGrid = document.getElementById('starters-grid');
+
+        // --- FUNCTIONS ---
+
+        /**
+         * Get a random item from an array.
+         * @param {Array} arr The array to pick from.
+         * @returns {*} A random item from the array.
+         */
+        function getRandomItem(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        /**
+         * Sets a new random narrative pitch in the UI.
+         */
+        function setNewPitch() {
+            pitchTextElement.textContent = getRandomItem(narrativePitches);
+        }
+
+        /**
+         * Counts words in a given string.
+         * @param {string} str The string to count words in.
+         * @returns {number} The number of words.
+         */
+        function countWords(str) {
+            const trimmed = str.trim();
+            if (trimmed === '') {
+                return 0;
+            }
+            // Split by one or more whitespace characters
+            return trimmed.split(/\s+/).length;
+        }
+        
+        /**
+         * Creates and populates the starter boxes.
+         */
+        function createStarterBoxes() {
+            startersGrid.innerHTML = ''; // Clear existing boxes
+            for (const category in starters) {
+                const starterWord = getRandomItem(starters[category]);
+
+                // Create main container
+                const box = document.createElement('div');
+                box.className = 'starter-box rounded-xl p-4 flex flex-col transition duration-300 hover:shadow-lg hover:border-blue-500/50';
+
+                // Create header
+                const header = document.createElement('div');
+                header.className = 'flex justify-between items-start mb-2';
+                
+                const leftHeader = document.createElement('div');
+                leftHeader.className = 'flex items-center gap-2';
+
+                // Decreased font size for category label
+                const categoryLabel = document.createElement('h3');
+                categoryLabel.className = 'text-base font-bold text-blue-400';
+                categoryLabel.textContent = category;
+
+                const changeBtn = document.createElement('button');
+                changeBtn.className = 'text-gray-500 hover:text-blue-300 text-xl font-bold transition duration-150 p-1 rounded-full';
+                changeBtn.title = 'Get a new starter word';
+                changeBtn.innerHTML = '&#x21bb;'; // Refresh icon
+
+                leftHeader.appendChild(categoryLabel);
+                leftHeader.appendChild(changeBtn);
+
+                // Decreased font size for word counter
+                const wordCounter = document.createElement('span');
+                wordCounter.className = 'word-counter text-xs pt-1';
+                wordCounter.textContent = '0 words'; // Initialize with 0
+
+                header.appendChild(leftHeader);
+                header.appendChild(wordCounter);
+
+                // Create textarea with starter word
+                // Decreased font size for textarea
+                const textarea = document.createElement('textarea');
+                textarea.className = 'starter-input flex-grow w-full rounded-md p-3 text-sm leading-6 resize-none focus:ring-2 focus:ring-blue-500';
+                textarea.rows = 2; // MODIFIED: Changed from 4 to 2 lines high
+                textarea.placeholder = `Continue your story based on the ${category} starter...`;
+                
+                // Set the starter word and position the cursor after it
+                const initialValue = starterWord + ' ';
+                textarea.value = initialValue;
+                
+                // Immediately update word counter based on initial value
+                const initialWordCount = countWords(initialValue);
+                wordCounter.textContent = `${initialWordCount} ${initialWordCount === 1 ? 'word' : 'words'}`;
+
+                // Add event listener for word counting
+                textarea.addEventListener('input', () => {
+                    const wordCount = countWords(textarea.value);
+                    wordCounter.textContent = `${wordCount} ${wordCount === 1 ? 'word' : 'words'}`;
+                });
+                
+                // Ensure the cursor is placed after the starter word on focus/load
+                textarea.addEventListener('focus', () => {
+                    // Set cursor position to the end of the text
+                    const len = textarea.value.length;
+                    textarea.setSelectionRange(len, len);
+                });
+
+
+                // Add event listener for the change button
+                changeBtn.addEventListener('click', () => {
+                    const newStarterWord = getRandomItem(starters[category]);
+                    
+                    // Replace the entire content with just the new starter word
+                    const newValue = newStarterWord + ' ';
+                    textarea.value = newValue;
+                    
+                    // Trigger the input event to update the word counter immediately
+                    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+
+                    // Focus the textarea so the student can keep typing
+                    textarea.focus();
+                });
+
+                box.appendChild(header);
+                box.appendChild(textarea);
+                startersGrid.appendChild(box);
+            }
+        }
+
+        /**
+         * Collects content from all textareas and copies it to the clipboard.
+         */
+        function copyAllText() {
+            const textareas = document.querySelectorAll('.starter-input');
+            
+            // Collect all populated content strings
+            const populatedContents = [];
+
+            textareas.forEach(textarea => {
+                const categoryElement = textarea.closest('.starter-box').querySelector('h3');
+                const category = categoryElement ? categoryElement.textContent : 'Uncategorized';
+                const content = textarea.value.trim();
+                
+                if (content.length > 0) {
+                    // Format: [CATEGORY]\nCONTENT
+                    populatedContents.push(`[${category}]\n${content}`);
+                }
+            });
+            
+            // MODIFIED LOGIC: Join with a single newline ('\n')
+            // This ensures zero blank lines between the end of one content block 
+            // and the start of the next [CATEGORY] header.
+            const combinedText = populatedContents.join('\n'); 
+
+            const copyFeedback = document.getElementById('copy-feedback');
+            
+            try {
+                // Use a temporary textarea for clipboard copy (compatible solution for iframes)
+                const tempInput = document.createElement('textarea');
+                tempInput.value = combinedText;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+
+                copyFeedback.textContent = 'Copied to clipboard!';
+                copyFeedback.classList.remove('opacity-0');
+                copyFeedback.classList.add('opacity-100');
+
+                // Temporarily disable the button
+                const copyBtn = document.getElementById('copy-text-btn');
+                copyBtn.disabled = true;
+                copyBtn.textContent = 'Text Copied!';
+                copyBtn.classList.remove('btn-primary');
+                copyBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+
+
+                setTimeout(() => {
+                    copyFeedback.classList.remove('opacity-100');
+                    copyFeedback.classList.add('opacity-0');
+                    // Re-enable the button
+                    copyBtn.disabled = false;
+                    copyBtn.textContent = 'Copy All Text';
+                    copyBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+                    copyBtn.classList.add('btn-primary');
+
+                }, 2000);
+
+            } catch (err) {
+                console.error('Could not copy text: ', err);
+                copyFeedback.textContent = 'Copy failed. See console for error.';
+                copyFeedback.classList.remove('opacity-0');
+                copyFeedback.classList.add('opacity-100');
+            }
+        }
+
+
+        // --- INITIALIZATION ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setNewPitch();
+            createStarterBoxes();
+
+            newPitchBtn.addEventListener('click', setNewPitch);
+            
+            const copyBtn = document.getElementById('copy-text-btn');
+            if (copyBtn) {
+                copyBtn.addEventListener('click', copyAllText);
+            }
+        });
+
+    </script>
+
+</body>
+</html>
